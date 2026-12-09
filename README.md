@@ -17,6 +17,7 @@ This payload, largely based on [Hekate](https://github.com/CTCaer/hekate), it BD
 * Register a screenshot at the end of each function if launched without flag file (99999 screenshots for each function)
 * Load the file "sd:/LockSmith-RCM/prod.keys" to set bis keys slots (decrypt nands), usful to work on a nand that is not from the console (this will grey out some options like generating PRODINFO, dump keys, show Efuses infos). If the file is present it will load this keys by default so be careful if you use flags files cause they will use these keys. If error when reading the file (some bis keys miss) or if no nandd can be read via these keys this will fallback to the console's keys. If payload launched without flag file you can switch to console keys or file keys at any time.
 * Navigate with Joycons
+* Play a sound at the end of most functions to inform of the success/fail of it
 * Dump keys
 * Launch TegraExplorer scripts, files with ".te" extension must be in "sd:/LockSmith/scripts" folder, 100% compatible with TegraExplorer script engine V4 with even more option, see [this page for the scripts' specific documentation](LockSmith-RCM_TegraExplorer_Scripts.md). Also, if a script named "script.te" is placed at the SD root, like with TegraExplorer it will be executed before the payload launch it menu excepted if a batch flag or the AIO_LS_pack_Updater flag is present.
 * Dump firmware, largely based on TegraExplorer firmware dump function but without needing PKG1 identification (based on FuseCheck NCA identification, if can't be identified it will be copied in "Firmware unknown" folder).
@@ -26,12 +27,15 @@ This payload, largely based on [Hekate](https://github.com/CTCaer/hekate), it BD
 * Set auto-RCM for unpatched consoles (largely based on Hekate's same function)
 * Fix archive bits on the SD (largely based on Hekate's same function)
 * Mount SD, EMMC BOOT0/BOOT1/RAWNAND via USB (largely based on Hekate's same functions). Can also mount EMUMMC BOOT0/BOOT1/RAWNAND but it's realy slow on files based emunand
+* Format SD (largely based on Hekate's same function)
 * Obtain infos of the console, largely based on Hekate same functions
 * Fix downgrade from firmware 21.0.0+ to a lower firmware (20.0.0 max), based on [DowngradeFixer](https://github.com/sthetix/DowngradeFixer) but largely modified
 * Remove parental control (disabled for now cause not worked on new firmwares)
 * Wip nand
 * Flash an EmmcHaccGen package placed in "sd:/cdj_package_files", with or without wip.
 * Create an EmmcHaccGen package (largely inspired from LibHac and [EmmcHaccGen](https://github.com/suchmememanyskill/EmmcHaccGen)) and even use it to unbrick the console (with or without wip) or restore EXFAT driver, for this last the firmware used to create the package should be the same as the firmware on the nand. The source firmware can be placed in "sd:/LockSmith-RCM/firmware" or "sd:/dernier_firmware_compatible", if both folders are present you can choose witch one to use.
+* Dump game saves
+* Explore and interract with SD or nands with a file explorer, inspired by TegraExplorer but with extended capacities.
 * Remove ERPT save (dangerous)
 * Synchronize joycons between nands (dangerous) (disabled for now cause not worked on new firmwares)
 * Display efuses check and diagnostic, largely based on [FuseCheck](https://github.com/sthetix/FuseCheck) but with direct firmware identification, not based on a NCAs database anymore (slower but more fiable)
@@ -108,6 +112,21 @@ If the payload freeze during keys dump try to modify the file "/LockSmith/keys/k
 For "/LockSmith/hos/pkg1.c" infos look at [this file from hekate](https://github.com/cTCaer/hekate/blob/master/bootloader/hos/hos.c).
 
 ## Changelog:
+
+### 0.93.0 (no sources published)
+
+* Add the possibility to format the SD.
+* Add the possibility to dump game saves.
+* Add a file explorer.
+* Add the possibility to play a sound in case of success/fail of most of the functions of the payload.
+* Add some functions to TegraExplorer's scripts.
+* Fix the TegraExplorer integrated script for some importants bugs when mounting SYSTEM and USER witch not respect context (if an emunand exists it was always the emunand partition witch was mounted even when sysnand was selected for work).
+* Reenforce some controls (auto-RCM application and verifications, gamesave treatments in TegraExplorer scripts), nand mount/unmount, unbrick functions, wip functions, firmware dump, FuseCheck, keys dump, copy/move/delete files or folders functions, etc...
+* Bootloader and real payload have a separated version so the each element can evolve separatly.
+* Functions witch use formated params like gfx_printf(), log_printf(), etc... can use more params types.
+* Enforce security for USB operations, nand functions, SE functions, functions that use formated params like gfx_printf(), logs records, etc...
+* Add, modify and remove some messages or logs.
+* Some bugs fixed.
 
 ### 0.92.0 (no sources published)
 

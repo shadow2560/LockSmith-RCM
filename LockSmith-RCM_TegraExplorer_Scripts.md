@@ -40,7 +40,7 @@ helloWorld = {
 helloWorld()
 ```
 
-When a user-provided function is called, expressions placed between `()` are evaluated before the function is executed and their result is discarded. This is a historical TegraScript v2 behavior that is kept for backwards compatibility:
+When a user-provided function is called, expressions placed between `()` are evaluated before the function is executed, but their values are not passed to the function:
 
 ```text
 a = {
@@ -360,7 +360,7 @@ Escape sequences such as `\n` and `\r` can be used in strings.
 | Operator | RVal | Result | Description |
 |---|---|---|---|
 | `+` | String | String | Concatenates two strings |
-| `-` | Integer | String | Reduces the string size by the specified integer amount |
+| `-` | Integer | String | Removes the specified number of trailing bytes from the string |
 | `==` | String | Integer | Checks string equality |
 | `!=` | String | Integer | Checks string inequality |
 | `/` | String | String Array | Splits the left string using the right string as separator |
@@ -372,7 +372,7 @@ Escape sequences such as `\n` and `\r` can be used in strings.
 | `print()` | — | None | Prints the string |
 | `len()` | — | Integer | Gets the length of the string |
 | `bytes()` | — | ByteArray | Returns the string as a byte array |
-| `get()` | Integer | String | Returns the character at the given index |
+| `get()` | Integer | String | Returns the single byte at the given index as a one-byte string |
 | `split()` | String | StringArray | Splits the string using the specified separator |
 
 Example:
@@ -403,8 +403,8 @@ Arrays can be `IntegerArray`, `StringArray`, `ByteArray`, or `EmptyArray`.
 | `-` | Integer | None | Removes the specified number of elements from the end of the array |
 | `contains()` | Compatible value | Integer | Returns the index + 1 of the matching element, or `0` if not found |
 | `bytestostr()` | — | String | Converts a `ByteArray` to a string |
-| `==` | Compatible array | Integer | Compares two arrays |
-| `find()` | Compatible array | Integer | Searches for a value/sub-array and returns its offset, or `-1` if not found |
+| `==` | ByteArray or IntegerArray | Integer | Compares two arrays of the same supported type |
+| `find()` | ByteArray or IntegerArray | Integer | Searches for a sub-array of the same type and returns its offset, or `-1` if not found |
 
 ### `foreach()`
 
@@ -432,6 +432,22 @@ prints `2`.
 
 This convention allows index `0` to be distinguished from a failed search.
 
+`find()` is implemented only for `ByteArray` and `IntegerArray`; it is not a
+string-array search function. It returns the first matching offset, or `-1`
+when no match exists. An empty search array returns offset `0`; a search array
+larger than the source returns `-1`. Equal-sized arrays are compared at offset
+`0`, and the final mathematically valid starting offset is included in the
+search.
+
+Array equality (`==`) is likewise registered only for `ByteArray` and
+`IntegerArray`.
+
+### ArrayReference
+
+| Member | Arguments | Result | Description |
+|---|---|---|---|
+| `project()` | — | Array | Projects the reference as a read-only view over the referenced range |
+
 ---
 
 ## Dictionary
@@ -446,6 +462,19 @@ print(a.b)
 ```
 
 Dictionaries are also used as return values by several standard-library functions.
+
+### Members
+
+| Member | Arguments | Result | Description |
+|---|---|---|---|
+| `set()` | String, any value | None | Adds a key or replaces the value associated with an existing key |
+
+```text
+result = dict()
+result.set("status", 1)
+result.set("status", 2)
+println(result.status)
+```
 
 ---
 
@@ -465,7 +494,7 @@ Opening and processing a save can consume a significant amount of memory.
 |---|---|---|---|
 | `read()` | String | ByteArray | Reads a file from the save |
 | `write()` | String, ByteArray | Integer | Writes a file to the save. `0` indicates success |
-| `commit()` | — | None | Writes the changes and signs the save |
+| `commit()` | — | Integer | Writes the changes and signs the save. `0` indicates success; non-zero indicates failure |
 
 Example:
 
@@ -778,7 +807,7 @@ if (idx >= 0) {
 
 ### `menu(StringArray, Integer, IntegerArray)`
 
-Provides additional display options for each menu entry. This existing form remains fully supported; scripts that use it do not need to be changed.
+Provides additional display options for each menu entry.
 
 - argument `0`: menu options
 - argument `1`: initial position
@@ -792,10 +821,12 @@ The upper byte is an option bitfield:
 
 | Bit | Value | Function |
 |---|---:|---|
-| `0x1` | 1 | Skip entry |
-| `0x2` | 2 | Hide entry |
-| `0x4` | 4 | File icon |
-| `0x8` | 8 | Folder icon |
+| `0x01000000` (bit 24) | 16777216 | Disable entry (it remains visible but cannot be selected) |
+| `0x02000000` (bit 25) | 33554432 | Hide entry |
+| `0x04000000` (bit 26) | 67108864 | File icon |
+| `0x08000000` (bit 27) | 134217728 | Folder icon |
+
+The low 24 bits contain the RGB color. These option flags are high-byte bits, not the low values `1`, `2`, `4` and `8`.
 
 Example:
 
@@ -809,7 +840,7 @@ menu(
 
 ### Optional menu margins
 
-Menus can optionally reserve vertical space above and below the entries. The margins are expressed in pixels and are applied only to that menu call. Existing calls using two or three arguments keep their previous behavior, with both margins set to `0`.
+Menus can optionally reserve vertical space above and below the entries. The margins are expressed in pixels and are applied only to that menu call. If omitted, both margins are `0`.
 
 Use four arguments when no per-entry options array is needed:
 
@@ -892,12 +923,15 @@ emu()
 
 Returns:
 
-- `1` if an emuNAND is currently enabled
-- `0` otherwise
+- `1` if emuMMC is detected as available by LockSmith-RCM
+- `0` if it is not available
+
+This reports availability, not whether the current script NAND context is
+currently emuMMC.
 
 ```text
 if (emu()) {
-	println("emuNAND enabled")
+	println("emuMMC available")
 }
 ```
 
@@ -928,7 +962,7 @@ result = mountsys("SYSTEM")
 mountsys(String partition, Integer bisCacheEnable)
 ```
 
-The third argument controls the `bis_cache_enable` parameter passed to the mount operation.
+The second argument controls the `bis_cache_enable` parameter passed to the mount operation.
 
 - `0`: disable the BIS cache processing controlled by this parameter
 - `1`: enable it
@@ -961,7 +995,7 @@ result = mountemu("SYSTEM")
 mountemu(String partition, Integer bisCacheEnable)
 ```
 
-The third argument controls the `bis_cache_enable` parameter passed to the mount operation.
+The second argument controls the `bis_cache_enable` parameter passed to the mount operation.
 
 - `0`: disable the BIS cache processing controlled by this parameter
 - `1`: enable it
@@ -971,6 +1005,29 @@ The one-argument form keeps the default behavior with the parameter enabled.
 ```text
 result = mountemu("USER", 0)
 ```
+
+## `power`
+
+```text
+power(Integer state)
+```
+
+Requests an immediate system power transition. The current implementation
+maps the following integer values to BDK power states:
+
+| Value | State | Effect |
+|---:|---|---|
+| `0` | `REBOOT_RCM` | Reboots into RCM mode |
+| `1` | `REBOOT_BYPASS_FUSES` | Reboots into normal mode with fuse programming bypassed |
+| `2` | `POWER_OFF` | Powers off without resetting regulators |
+| `3` | `POWER_OFF_RESET` | Powers off and resets regulators |
+| `4` | `POWER_OFF_REBOOT` | Powers off, resets regulators, then powers on again |
+
+This function does not return a useful result; execution normally stops as
+the requested transition takes place. It is destructive to the current
+session and should only be called after the script has completed its work.
+
+Values outside `0..4` are ignored without requesting a power transition.
 
 ---
 
@@ -1353,6 +1410,116 @@ Returns an integer on failure.
 
 ---
 
+## File and folder selectors
+
+### `select_file`
+
+```text
+select_file(Integer extended)
+```
+
+Opens the file selector and returns a `Dictionary` describing the result.
+
+### `select_folder`
+
+```text
+select_folder(Integer extended)
+```
+
+Opens the folder selector and returns the same result structure. The first
+selectable row, `[ Select this folder ]`, selects the directory currently
+being displayed.
+
+The `extended` argument selects the path mode. Extended mode (`extended != 0`) uses the partition-aware root picker; standard mode (`extended == 0`) borrows the current BIS mount when selected. Both functions call the same native modal implementation, `file_explorer_select(select_folder, extended)`.
+
+The `extended` argument selects the path mode:
+
+- `0`: standard mode. The root picker offers the SD card and the current BIS
+  volume mounted by the TegraScript runtime. NAND selection borrows that
+  existing mount and does not change the NAND context.
+- `1`: extended mode. The root picker offers the SD card and the available
+  SysNAND/emuMMC partitions: `PRODINFOF`, `SAFE`, `SYSTEM` and `USER`. NAND
+  entries are enabled only when the corresponding NAND and GPT partition are
+  available. The selected NAND partition is then mounted for navigation; a GPT
+  entry being present does not guarantee that BIS/FatFs mounting will succeed.
+  The returned path uses its logical partition prefix (`prodinfof:/`, `safe:/`,
+  `system:/` or `user:/`).
+
+The returned dictionary contains:
+
+- `status`: `1` for a successful selection, `0` for cancellation, `-1` for an
+  operational error.
+- `path`: selected file or folder path; present only when `status` is `1`.
+- `volume`: `"sd"` for SD selections or `"nand"` for NAND selections; present
+  only on success.
+- `emummc`: present for a successful NAND selection. It is `0` or `1` in
+  extended mode (`0` for SysNAND, `1` for emuMMC). In standard mode the
+  selector borrows the current BIS mount and this field is not a reliable
+  indication of whether that mount belongs to SysNAND or emuMMC.
+
+In standard mode, paths use `sd:/` or `bis:/`. In extended mode, SD paths use
+`sd:/` and NAND paths use the logical partition prefixes listed above.
+
+```text
+selection = select_file(1)
+if (selection.status == 1) {
+	println(selection.path)
+	if (selection.volume == "nand") {
+		println("emuMMC:", selection.emummc)
+	}
+}
+```
+
+The selector is synchronous: script execution resumes after the user confirms
+or cancels the selection. Pressing B at the root picker cancels the operation.
+
+---
+
+## Extended filesystem operations
+
+The `*ex` functions operate on SD, SysNAND or emuMMC paths by receiving the
+NAND identity separately from each path. For these functions, the integer
+NAND selector is `0` for SysNAND and `1` for emuMMC. The path is interpreted in
+the context selected by its corresponding flag; use the logical partition
+paths returned by `select_file(1)` or `select_folder(1)` for NAND paths.
+
+All functions return an integer result code; `0` indicates success and a
+non-zero value indicates failure.
+
+| Function | Arguments | Description |
+|---|---|---|
+| `copyfileex` | `Integer sourceEmummc, String source, Integer destinationEmummc, String destination` | Copies a file between SD/NAND locations. |
+| `copydirex` | `Integer sourceEmummc, String source, Integer destinationEmummc, String destination` | Copies a directory between SD/NAND locations. |
+| `movefileex` | `Integer sourceEmummc, String source, Integer destinationEmummc, String destination` | Moves or renames a file between SD/NAND locations. |
+| `movedirex` | `Integer sourceEmummc, String source, Integer destinationEmummc, String destination` | Moves or renames a directory between SD/NAND locations. |
+| `delfileex` | `Integer targetEmummc, String path` | Deletes a file from SD/NAND. |
+| `deldirex` | `Integer targetEmummc, String path` | Deletes a directory from SD/NAND. |
+
+For the source and destination selectors, `0` means SysNAND and `1` means
+emuMMC. The path prefix identifies the NAND partition; the corresponding flag
+selects SysNAND or emuMMC. SD paths are identified by their `sd:/` prefix, so
+the associated flag does not affect their routing, although it must still be
+`0` or `1`.
+
+For `copydirex()` and `movedirex()`, the destination argument is the parent
+directory into which the source directory is placed; the operation creates a
+directory with the source directory name.
+
+Example — copy from SD to emuMMC:
+
+```text
+result = copyfileex(0, "sd:/backup/PRODINFO.bin", 1, "prodinfof:/PRODINFO.bin")
+if (result != 0) {
+	println("Copy failed:", result)
+}
+```
+
+These functions are intended for explicit partition-aware operations. The
+ordinary `copyfile()`, `copydir()`, `movefile()` and `delfile()` functions
+continue to use the current FatFs paths and mounted context.
+
+---
+
 # Complete examples
 
 ## List files in a directory
@@ -1440,3 +1607,5 @@ else {
 - `exit()` terminates the script normally; `break()` is intended for `while` and `foreach` loops.
 - Functions with multiple signatures are selected according to the number and types of their arguments.
 - The three-argument forms of `emmcread()`, `emmcwrite()`, `emummcread()` and `emummcwrite()` use the third argument to control `bis_read_or_write_enable`. Omitting the argument keeps the default behavior.
+
+---
