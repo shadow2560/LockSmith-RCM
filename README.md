@@ -17,7 +17,7 @@ This payload, largely based on [Hekate](https://github.com/CTCaer/hekate), it BD
 * Register a screenshot at the end of each function if launched without flag file (99999 screenshots for each function)
 * Load the file "sd:/LockSmith-RCM/prod.keys" to set bis keys slots (decrypt nands), usful to work on a nand that is not from the console (this will grey out some options like generating PRODINFO, dump keys, show Efuses infos). If the file is present it will load this keys by default so be careful if you use flags files cause they will use these keys. If error when reading the file (some bis keys miss) or if no nandd can be read via these keys this will fallback to the console's keys. If payload launched without flag file you can switch to console keys or file keys at any time.
 * Navigate with Joycons
-* Play a sound at the end of most functions to inform of the success/fail of it
+* Play a sound at the end of most functions to inform of the success/fail of it, largely inspired by [HWTest-RCM](https://github.com/Creased/HWTest-RCM) but also largely modified and adapted for the project
 * Dump keys
 * Launch TegraExplorer scripts, files with ".te" extension must be in "sd:/LockSmith/scripts" folder, 100% compatible with TegraExplorer script engine V4 with even more option, see [this page for the scripts' specific documentation](LockSmith-RCM_TegraExplorer_Scripts.md). Also, if a script named "script.te" is placed at the SD root, like with TegraExplorer it will be executed before the payload launch it menu excepted if a batch flag or the AIO_LS_pack_Updater flag is present.
 * Dump firmware, largely based on TegraExplorer firmware dump function but without needing PKG1 identification (based on FuseCheck NCA identification, if can't be identified it will be copied in "Firmware unknown" folder).
@@ -36,9 +36,10 @@ This payload, largely based on [Hekate](https://github.com/CTCaer/hekate), it BD
 * Create an EmmcHaccGen package (largely inspired from LibHac and [EmmcHaccGen](https://github.com/suchmememanyskill/EmmcHaccGen)) and even use it to unbrick the console (with or without wip) or restore EXFAT driver, for this last the firmware used to create the package should be the same as the firmware on the nand. The source firmware can be placed in "sd:/LockSmith-RCM/firmware" or "sd:/dernier_firmware_compatible", if both folders are present you can choose witch one to use.
 * Dump game saves
 * Explore and interract with SD or nands with a file explorer, inspired by TegraExplorer but with extended capacities.
+* Interract with HWFly and Picofly modchips with a modchip toolbox menu in tools menu. This toolbox can do the same things than the payload [Modchip_toolbox](https://github.com/DefenderOfHyrule/modchip-toolbox) (dump/restore/flash elements with HWFly and Picofly modchips, obtain infos on these modchips, dump/restore/reset training datas, etc...) and also have a function to migrate Spacecraft to HWFly. This toolbox has also some functions that can flash elements without files on the SD, firmwares or SD Loaders are integrated in the payload like the HWFly bootloader.
 * Remove ERPT save (dangerous)
 * Synchronize joycons between nands (dangerous) (disabled for now cause not worked on new firmwares)
-* Display efuses check and diagnostic, largely based on [FuseCheck](https://github.com/sthetix/FuseCheck) but with direct firmware identification, not based on a NCAs database anymore (slower but more fiable)
+* Display efuses check and diagnostic, largely based on [FuseCheck](https://github.com/sthetix/FuseCheck) but also with direct firmware identification (slower but more fiable), NCAs database identification is used if the first method doesn't work
 * Reboot to a payload
 * Reboot to OFW with bypass fuses or not
 * Reboot to RCM
@@ -46,6 +47,8 @@ This payload, largely based on [Hekate](https://github.com/CTCaer/hekate), it BD
 * Reboot the payload itself
 * Change the payload's display orientation
 * AIO_LS_pack_Updater can use a special file flag to update some files during pack update, in this case the menu will not display and the reboot will be done on "payload.bin", "bootloader/update.bin" or "atmosphere/reboot_to_payload.bin" or will reboot the console on Mariko models, this is based on amssu-rcm. If using this flag no log will be recorded and reboot will be done automaticaly without user interaction.
+
+Special thanks to [switchbrew.org](https://switchbrew.org), [reswitched.github.io](https://reswitched.github.io), [Atmosphere](https://github.com/Atmosphere-NX/Atmosphere), [Linux](https://github.com/torvalds/linux), [Android kernel for Tegra](https://android.googlesource.com/kernel/tegra), [windows-switch](https://github.com/DanilKhmyrov/windows-switch), [switchroot](https://gitlab.com/switchroot), [kvm-aosp-linux](https://github.com/antmicro/kvm-aosp-linux), [ruje0504-2/winx](https://github.com/ruje0504-2/winx), [steck0714/winx](https://github.com/steck0714/winx), [Windows-for-Switch-Drivers](https://github.com/ruje0504-2/Windows-for-Switch-Drivers) and NVIDIA documentations witch helped to improve audio driver.
 
 ## Flags files
 These files can be placed in "sd:/LockSmith-RCM" folder to launch a specific functions. You can place any flag you want, all functions will be executed then the reboot will be done on "payload.bin", "bootloader/update.bin" or "atmosphere/reboot_to_payload.bin" or will reboot the console on Mariko models. Files should only be named and placed correctly and can be empty.
@@ -112,6 +115,13 @@ If the payload freeze during keys dump try to modify the file "/LockSmith/keys/k
 For "/LockSmith/hos/pkg1.c" infos look at [this file from hekate](https://github.com/cTCaer/hekate/blob/master/bootloader/hos/hos.c).
 
 ## Changelog:
+
+### 0.94.0 (no sources published)
+
+* Add a modchip toolbox in tools menu. This toolbox can do the same things than the payload Modchip_toolbox (dump/restore/flash elements with HWFly and Picofly modchips, obtain infos on these modchips, dump/restore/reset training datas, etc...) and also have a function to migrate Spacecraft to HWFly. This toolbox has also some functions that can flash elements without files on the SD, firmwares or SD Loaders are integrated in the payload like the HWFly bootloader.
+* Drasticaly  reduce boot time.
+* Fuses_check firmware detection have a fallback to the NCAs names detection if keys can't decrypt them.
+* Security of some operations reenforced (storage, USB).
 
 ### 0.93.0 (no sources published)
 
