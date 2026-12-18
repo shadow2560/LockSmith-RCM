@@ -116,7 +116,7 @@ For "/LockSmith/hos/pkg1.c" infos look at [this file from hekate](https://github
 
 ## Changelog:
 
-### 0.94.0 (no sources published)
+### 0.95.0 (no sources published)
 
 * Add a modchip toolbox in tools menu. This toolbox can do the same things than the payload Modchip_toolbox (dump/restore/flash elements with HWFly and Picofly modchips, obtain infos on these modchips, dump/restore/reset training datas, etc...) and also have a function to migrate Spacecraft to HWFly. This toolbox has also some functions that can flash elements without files on the SD, firmwares or SD Loaders are integrated in the payload like the HWFly bootloader.
 * Drasticaly  reduce boot time.
