@@ -95,7 +95,7 @@ List of files and associated functions, executed in this order:
 ## To do:
 * Optimize or factorize some functions or elements, like sd_mount() calls, in general work on payload's size.
 * Remove all gfx_printf() without params and use gfx_puts() witch is more appropriate in this case.
-* Dump games' saves, for encrypted saves it could be done easily but for decrypted and well organized saves I don't know what is possible but we have a save lib in the project so it will be investigated (started to code it, it seems that it is possible to save decrypted saves but will need more work to implement and will probably take too much size at least for now).
+* Dump games' saves, for encrypted saves it could be done easily but for decrypted and well organized saves I don't know what is possible but we have a save lib in the project so it will be investigated (started to code it, it seems that it is possible to save decrypted saves but will need more work to implement and will probably take too much size at least for now). Done but not realy tested
 * Dump/restore PRODINFO and eventualy PRODINFOF, BOOT0 and BOOT1 partitions (to/from "LockSmith-RCM/backups/[emmc_id]" folder) (PRODINFO done, I don't know if I will do it for the others).
 * Choose the emunand to work on by parsing also the Hekate's configs and config the emunand vars accordingly. Done but not tested.
 * Test Hekate's emunand configs, if we have the same "emupath" for X emunands we must keep only one
@@ -115,6 +115,11 @@ If the payload freeze during keys dump try to modify the file "/LockSmith/keys/k
 For "/LockSmith/hos/pkg1.c" infos look at [this file from hekate](https://github.com/cTCaer/hekate/blob/master/bootloader/hos/hos.c).
 
 ## Changelog:
+
+### 0.95.1 (no sources published)
+
+* HWFly firmwares are verified and displayed in the menu, with this you can know directly the firmware on the modchip and the firmware you are about to flash.
+* Enforce controls on HWFly firmwares validation.
 
 ### 0.95.0 (no sources published)
 
@@ -262,8 +267,8 @@ The intermediate stage expects the full payload at:
 `sd:/LockSmith/LockSmith.bin`
 
 
-### Scripts TegraExplorer intégrés au payload
+### Scripts TegraExplorer integrated to the payload
 
-Lors de la compilation de LockSmith-RCM, les fichiers `*.te` présents dans `TegraExplorer/scripts/` sont intégrés automatiquement au payload. Ils apparaissent en tête du menu **Launch TegraExplorer scripts**, avant les scripts lus sur la carte SD dans `sd:/LockSmith-RCM/scripts/`. Le générateur et la minification sont réalisés par un petit outil C hôte ; Python n'est pas requis pour cette étape.
+During the compilation of LockSmith-RCM, the files `*.te` in `TegraExplorer/scripts/` are automaticaly integrated to the payload. They appear in topof the menu **Launch TegraExplorer scripts**, before the scripts on the SD in `sd:/LockSmith-RCM/scripts/`.
 
-Pour choisir un autre dossier source, passer `EMBEDDED_SCRIPTS_DIR` à la compilation du sous-projet LockSmith, par exemple `make -C LockSmith EMBEDDED_SCRIPTS_DIR=../mon_dossier/scripts`. Un dossier absent ou vide produit simplement un payload sans scripts intégrés.
+To choose an other scripts folder, pass `EMBEDDED_SCRIPTS_DIR` to the compilation of the  sub-project LockSmith, for example `make -C LockSmith EMBEDDED_SCRIPTS_DIR=../mon_dossier/scripts`. An absent or empty folder  produce a payload without integrated script.
